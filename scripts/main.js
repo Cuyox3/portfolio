@@ -33,11 +33,23 @@
   // Captura del sitio: imagen propia si existe, si no una captura automática
   function projectImage(project) {
     if (project.image) return BASE + project.image;
+    if (!project.url) return '';
     return 'https://s.wordpress.com/mshots/v1/' + encodeURIComponent(project.url) + '?w=1200&h=1800';
   }
 
+  // Ícono para proyectos sin sitio público (apps, bots, sistemas internos)
+  function projectIcon(project) {
+    if (project.icon) return project.icon;
+    var k = (project.kind || '').toLowerCase();
+    if (k.indexOf('app') !== -1) return 'bi-phone';
+    if (k.indexOf('bot') !== -1) return 'bi-robot';
+    if (k.indexOf('script') !== -1 || k.indexOf('automat') !== -1) return 'bi-lightning-charge';
+    return 'bi-window-stack';
+  }
+
   function projectCard(project, opts) {
-    var url = escapeHtml(project.url);
+    var url = escapeHtml(project.url || '');
+    var host = project.url ? hostname(project.url) : (project.kind || 'Proyecto');
     var title = escapeHtml(project.title);
     var group = groupsById[project.group];
     var tags = (project.tags || []).map(function (t) { return '<li>' + escapeHtml(t) + '</li>'; }).join('');
@@ -46,21 +58,32 @@
 
     var badges = '<span class="project-badge">' + escapeHtml(project.kind || 'Sitio web') + '</span>';
     if (project.private) badges += '<span class="project-badge project-badge--private"><i class="bi bi-lock"></i> Acceso privado</span>';
+    if (project.demo) badges += '<span class="project-badge project-badge--demo"><i class="bi bi-play-circle"></i> Demo</span>';
+    if (project.status && project.status !== 'en producción') badges += '<span class="project-badge project-badge--status">' + escapeHtml(project.status) + '</span>';
     if (opts.showGroup && group) badges = '<span class="project-badge project-badge--group">' + escapeHtml(group.name) + '</span>' + badges;
 
     return '' +
       '<div class="' + opts.col + ' reveal" data-group="' + escapeHtml(project.group || '') + '">' +
         '<article class="project-card">' +
+          (project.url ?
           '<a class="project-preview" href="' + url + '" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">' +
             '<div class="browser-bar"><span></span><span></span><span></span>' +
-              '<em>' + escapeHtml(hostname(project.url)) + '</em></div>' +
+              '<em>' + escapeHtml(host) + '</em></div>' +
             '<div class="project-shot">' +
               '<img src="' + escapeHtml(projectImage(project)) + '" alt="" loading="lazy" decoding="async" ' +
                 'onerror="this.parentNode.classList.add(\'is-fallback\')">' +
-              '<div class="project-shot-fallback"><i class="bi bi-globe2"></i><span>' + escapeHtml(hostname(project.url)) + '</span></div>' +
+              '<div class="project-shot-fallback"><i class="bi bi-globe2"></i><span>' + escapeHtml(host) + '</span></div>' +
               '<span class="project-overlay"><span class="btn btn-primary-custom btn-sm"><i class="bi bi-box-arrow-up-right me-1"></i>Visitar sitio</span></span>' +
             '</div>' +
-          '</a>' +
+          '</a>'
+          :
+          '<div class="project-preview project-preview--static" aria-hidden="true">' +
+            '<div class="browser-bar"><span></span><span></span><span></span><em>' + escapeHtml(host) + '</em></div>' +
+            '<div class="project-shot' + (project.image ? '' : ' is-fallback') + '">' +
+              (project.image ? '<img src="' + escapeHtml(projectImage(project)) + '" alt="" loading="lazy" decoding="async">' : '') +
+              '<div class="project-shot-fallback"><i class="bi ' + escapeHtml(projectIcon(project)) + '"></i><span>' + escapeHtml(project.kind || 'Proyecto') + '</span></div>' +
+            '</div>' +
+          '</div>') +
           '<div class="project-body">' +
             '<div class="project-badges">' + badges + '</div>' +
             '<h3>' + title + '</h3>' +
@@ -69,8 +92,8 @@
             (steps ? '<details class="project-how"><summary>Cómo funciona</summary><ol>' + steps + '</ol></details>' : '') +
             '<ul class="chip-list chip-list--sm">' + tags + '</ul>' +
             '<div class="project-links">' +
-              '<a class="project-link" href="' + url + '" target="_blank" rel="noopener">' +
-                escapeHtml(hostname(project.url)) + ' <i class="bi bi-arrow-up-right"></i></a>' +
+              (project.url ? '<a class="project-link" href="' + url + '" target="_blank" rel="noopener">' +
+                escapeHtml(host) + ' <i class="bi bi-arrow-up-right"></i></a>' : '') +
               (project.repo ? '<a class="project-link" href="' + escapeHtml(project.repo) + '" target="_blank" rel="noopener">' +
                 '<i class="bi bi-github"></i> Código</a>' : '') +
             '</div>' +

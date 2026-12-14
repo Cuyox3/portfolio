@@ -431,7 +431,13 @@
   ];
 
   (DATA.projects || []).forEach(function (p) {
-    commands.push({ group: 'Proyectos', icon: 'bi-globe2', label: p.title, hint: p.url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/.*$/, ''), run: function () { go(p.url, true); } });
+    // Sin sitio público (apps, bots): lleva a la página de proyectos en lugar de a una URL.
+    if (!p.url) {
+      commands.push({ group: 'Proyectos', icon: 'bi-phone', label: p.title, hint: p.kind || '', keywords: (p.tags || []).join(' '),
+        run: function () { go(BASE + 'pages/proyectos.html'); } });
+      return;
+    }
+    commands.push({ group: 'Proyectos', icon: 'bi-globe2', label: p.title, hint: p.url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/.*$/, ''), keywords: (p.tags || []).join(' '), run: function () { go(p.url, true); } });
   });
   (DATA.certificates || []).forEach(function (c) {
     commands.push({ group: 'Certificados', icon: c.icon || 'bi-award', label: c.title, hint: c.date || '', keywords: c.issuer, run: function () { openDoc(c.file, c.title); } });

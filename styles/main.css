@@ -1082,6 +1082,21 @@ h1, h2, h3, h4, h5, h6 {
   background: rgba(var(--color-warm-rgb), 0.1);
 }
 
+.project-badge--demo {
+  color: var(--color-primary-light);
+  background: rgba(var(--color-primary-rgb), 0.08);
+}
+
+.project-badge--status {
+  color: var(--color-text-muted);
+  background: rgba(255, 255, 255, 0.06);
+  text-transform: capitalize;
+}
+
+/* Proyectos sin sitio público (apps, bots): la vista previa no es un enlace */
+.project-preview--static { cursor: default; }
+.project-preview--static .project-shot-fallback i { font-size: 2.6rem; }
+
 .project-subtitle {
   font-size: 0.75rem;
   font-weight: 700;

@@ -1,0 +1,34 @@
+
+# >>> seguridad (igual en todos los proyectos; no quitar) >>>
+# Credenciales y configuración local: nunca a git. Los `.example` sí.
+.env
+.env.*
+!.env.example
+!.env.*.example
+!.env.ejemplo
+!.env.sample
+!.env.template
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+id_rsa
+id_ed25519
+credentials.json
+token.json
+client_secret*.json
+service-account*.json
+.htpasswd
+# Bases de datos vivas y respaldos
+*.sqlite3
+*.sqlite3-journal
+*.sqlite3-wal
+*.sqlite3-shm
+*.dump
+*.sql.gz
+backups/
+# Estado local del deploy (huellas, script anterior, cerrojos)
+deploy/.estado/
+# <<< seguridad <<<
